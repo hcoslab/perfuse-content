@@ -52,5 +52,16 @@ def main():
         done += 1
     json.dump(q, open(Q, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
+def check():
+    tok = os.environ.get('THREADS_TOKEN')
+    if not tok:
+        print('THREADS_TOKEN: not set'); return
+    try:
+        me = api('https://graph.threads.net/v1.0/me?fields=id,username&access_token=' + urllib.parse.quote(tok))
+        print('THREADS_TOKEN: OK, account =', me.get('username'))
+    except Exception as e:
+        msg = getattr(e, 'read', lambda: b'')().decode(errors='ignore') or str(e)
+        print('THREADS_TOKEN: FAILED', msg[:300])
+
 if __name__ == '__main__':
-    main()
+    check() if (sys.argv[1:] == ['check']) else main()
